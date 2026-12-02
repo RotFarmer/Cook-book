@@ -17,10 +17,11 @@
 // (shared with Greece), Divjakë watermelon, and several bean, pear, quince, fig and almond names
 // that appear only in seed-bank lists.
 
+// Native varieties. `crop_id` links each to its crop in CROPS below.
 export const ALBANIA = [
   // ---------------- grapes ----------------
   {
-    id: 'shesh-i-zi', group: 'grapes', kind: 'fruit', name_sq: 'Shesh i Zi', name: 'Black Shesh', crop: 'red wine grape',
+    id: 'shesh-i-zi', group: 'grapes', kind: 'fruit', name_sq: 'Shesh i Zi', name: 'Black Shesh grape', crop_id: 'grapes', crop: 'red wine grape',
     description: 'Albania’s most planted native red grape, named after Shesh just west of Tirana. Made into ruby-red wine, sometimes barrel-aged.',
     regions: 'Central Albania: the Shesh and Tirana hills, Kavajë, Durrës, Lundër, and many other districts.',
     exclusivity: 'only', why: 'A native Albanian variety, genetically distinct from Syrah and Serinë; no plantings outside Albania are recorded.',
@@ -30,7 +31,7 @@ export const ALBANIA = [
     confidence: 'high',
   },
   {
-    id: 'shesh-i-bardhe', group: 'grapes', kind: 'fruit', name_sq: 'Shesh i Bardhë', name: 'White Shesh', crop: 'white wine grape',
+    id: 'shesh-i-bardhe', group: 'grapes', kind: 'fruit', name_sq: 'Shesh i Bardhë', name: 'White Shesh grape', crop_id: 'grapes', crop: 'white wine grape',
     description: 'Albania’s most planted native white grape, from the same Shesh area. Makes dry, fairly crisp white wine with peach and pear notes.',
     regions: 'Central Albania: Shesh and Tirana, Kavajë, Durrës, Ndroq, and much of the country.',
     exclusivity: 'only', why: 'One of the core native Albanian varieties in genetic studies; not recorded anywhere else.',
@@ -40,7 +41,7 @@ export const ALBANIA = [
     confidence: 'high',
   },
   {
-    id: 'vlosh', group: 'grapes', kind: 'fruit', name_sq: 'Vlosh', aka: 'Vloshi, Vlesh', name: 'Vlosh', crop: 'red wine grape',
+    id: 'vlosh', group: 'grapes', kind: 'fruit', name_sq: 'Vlosh', aka: 'Vloshi, Vlesh', name: 'Vlosh grape', crop_id: 'grapes', crop: 'red wine grape',
     description: 'Red grape of the Vlorë coast, best known from the village of Nartë. Makes strong, tannic red wine.',
     regions: 'Nartë and Zvërnec near Vlorë; a little around Fier and Himarë.',
     exclusivity: 'only', why: 'Genetically the most distinct of the Albanian varieties studied, so not a foreign grape under a local name; only grown around Vlorë.',
@@ -50,7 +51,7 @@ export const ALBANIA = [
     confidence: 'medium',
   },
   {
-    id: 'pules', group: 'grapes', kind: 'fruit', name_sq: 'Pulës', aka: 'Pulësi, Puls', name: 'Pulës', crop: 'white wine grape',
+    id: 'pules', group: 'grapes', kind: 'fruit', name_sq: 'Pulës', aka: 'Pulësi, Puls', name: 'Pulës grape', crop_id: 'grapes', crop: 'white wine grape',
     description: 'Old white grape of Berat, traditionally grown up trees and used for wine and raki; Berat wineries are reviving it for dry and sweet whites.',
     regions: 'Berat, Skrapar, Mallakastër, Elbasan.',
     exclusivity: 'only', why: 'Listed by the Ministry of Agriculture among Albania’s main native wine grapes; no plantings abroad are known.',
@@ -60,7 +61,7 @@ export const ALBANIA = [
     confidence: 'low',
   },
   {
-    id: 'serine', group: 'grapes', kind: 'fruit', name_sq: 'Serinë', aka: 'Serina; red Serinë e Zezë and white Serinë e Bardhë', name: 'Serina', crop: 'red wine grape',
+    id: 'serine', group: 'grapes', kind: 'fruit', name_sq: 'Serinë', aka: 'Serina; red Serinë e Zezë and white Serinë e Bardhë', name: 'Serina grape', crop_id: 'grapes', crop: 'red wine grape',
     description: 'Early-ripening grape of the Korçë highlands, mostly the red form, used for red and rosé wine.',
     regions: 'Korçë area (Voskop, Polenë); also around Berat.',
     exclusivity: 'only', why: 'Long thought to be Syrah, but DNA tests show it is not; a native Korçë grape.',
@@ -70,7 +71,7 @@ export const ALBANIA = [
     confidence: 'low',
   },
   {
-    id: 'manakuq', group: 'grapes', kind: 'fruit', name_sq: 'Manakuq', name: 'Manakuq', crop: 'red wine grape',
+    id: 'manakuq', group: 'grapes', kind: 'fruit', name_sq: 'Manakuq', name: 'Manakuq grape', crop_id: 'grapes', crop: 'red wine grape',
     description: 'Northern Albanian red grape with round red berries, used mostly for rosé and light red wine.',
     regions: 'Mjedë near Shkodër, Fushë-Krujë, Mat.',
     exclusivity: 'only', why: 'Described by Albanian researchers as one of the native varieties grown for centuries in Albania; not recorded elsewhere.',
@@ -80,7 +81,7 @@ export const ALBANIA = [
     confidence: 'medium',
   },
   {
-    id: 'ceruja', group: 'grapes', kind: 'fruit', name_sq: 'Cëruja', aka: 'Cërujë, Ceruja', name: 'Cëruja', crop: 'white wine grape',
+    id: 'ceruja', group: 'grapes', kind: 'fruit', name_sq: 'Cëruja', aka: 'Cërujë, Ceruja', name: 'Cëruja grape', crop_id: 'grapes', crop: 'white wine grape',
     description: 'A very rare white grape that grows up trees, often mulberries, in the Mat valleys; made into a mineral white wine near Tirana.',
     regions: 'Mat area, around Lake Ulëz.',
     exclusivity: 'only', why: 'A native Albanian variety found only in the Mat valleys.',
@@ -90,7 +91,7 @@ export const ALBANIA = [
     confidence: 'low',
   },
   {
-    id: 'tajka', group: 'grapes', kind: 'fruit', name_sq: 'Tajka', aka: 'Tajkë, Tajga; red Tajka e Kuqe and white Tajka e Bardhë', name: 'Tajka', crop: 'table grape',
+    id: 'tajka', group: 'grapes', kind: 'fruit', name_sq: 'Tajka', aka: 'Tajkë, Tajga; red Tajka e Kuqe and white Tajka e Bardhë', name: 'Tajka table grape', crop_id: 'grapes', crop: 'table grape',
     description: 'A vigorous, large-berried table grape for eating fresh. The red form is the most common and resists fungal disease well.',
     regions: 'Red: Tirana, Librazhd, Skrapar, Përmet, Mat. White: Tirana, Krujë, Mat, Shkodër, Elbasan, Librazhd.',
     exclusivity: 'only', why: 'A native Albanian table grape with many local forms, on Albania’s approved variety list.',
@@ -102,7 +103,7 @@ export const ALBANIA = [
 
   // ---------------- olives ----------------
   {
-    id: 'kalinjot', group: 'olives', kind: 'fruit', name_sq: 'Kalinjot', aka: 'Kaninjot', name: 'Kalinjot olive', crop: 'olive, for oil and the table',
+    id: 'kalinjot', group: 'olives', kind: 'fruit', name_sq: 'Kalinjot', aka: 'Kaninjot', name: 'Kalinjot olive', crop_id: 'olive', crop: 'olive, for oil and the table',
     description: 'Albania’s main native olive: medium, violet-black when ripe, rich in oil. Pressed for strong, peppery oil and also cured for the table.',
     regions: 'Named after Kaninë near Vlorë; Vlorë, Mallakastër, Himarë, Sarandë, Delvinë, Gjirokastër, Fier. About half of Albania’s olive groves.',
     exclusivity: 'only', why: 'The International Olive Council lists it only under Albania, and genetic studies place it in Albania’s own olive gene pool.',
@@ -112,7 +113,7 @@ export const ALBANIA = [
     confidence: 'high',
   },
   {
-    id: 'kokerrmadh-berat', group: 'olives', kind: 'fruit', name_sq: 'Kokërrmadh i Beratit', aka: 'Kokërmadh Berati', name: 'Large-fruited olive of Berat', crop: 'table olive',
+    id: 'kokerrmadh-berat', group: 'olives', kind: 'fruit', name_sq: 'Kokërrmadh i Beratit', aka: 'Kokërmadh Berati', name: 'Berat large olive', crop_id: 'olive', crop: 'table olive',
     description: 'A large olive and Albania’s main table olive, cured green or black in brine or dry salt; also pressed for oil.',
     regions: 'Berat, Fier, Lushnjë.',
     exclusivity: 'only', why: 'An Albanian native named by the Ministry of Agriculture; outside Albania only old collection trees are known.',
@@ -122,7 +123,7 @@ export const ALBANIA = [
     confidence: 'medium',
   },
   {
-    id: 'mixan', group: 'olives', kind: 'fruit', name_sq: 'Mixan', aka: 'Mixani', name: 'Mixan olive', crop: 'olive, for oil',
+    id: 'mixan', group: 'olives', kind: 'fruit', name_sq: 'Mixan', aka: 'Mixani', name: 'Mixan olive', crop_id: 'olive', crop: 'olive, for oil',
     description: 'A native Elbasan oil olive, black when ripe and high in oil; the main olive in the protected Valmi Elbasan olive oil.',
     regions: 'Elbasan, Peqin and the Godolesh hills.',
     exclusivity: 'only', why: 'The International Olive Council lists it only under Albania; its oil is protected in the EU as Vaj Ulliri Valmi Elbasan.',
@@ -132,7 +133,7 @@ export const ALBANIA = [
     confidence: 'medium',
   },
   {
-    id: 'kokerrmadh-elbasan', group: 'olives', kind: 'fruit', name_sq: 'Kokërrmadh i Elbasanit', name: 'Large-fruited olive of Elbasan', crop: 'olive, for the table and oil',
+    id: 'kokerrmadh-elbasan', group: 'olives', kind: 'fruit', name_sq: 'Kokërrmadh i Elbasanit', name: 'Elbasan large olive', crop_id: 'olive', crop: 'olive, for the table and oil',
     description: 'A large native olive from Elbasan, used both for the table and for oil; the second olive in the protected Valmi Elbasan oil. A different variety from the Berat one.',
     regions: 'Elbasan, Peqin, Godolesh.',
     exclusivity: 'only', why: 'A native of the Elbasan area, named in the EU-protected Valmi Elbasan olive oil; not found elsewhere.',
@@ -142,7 +143,7 @@ export const ALBANIA = [
     confidence: 'low',
   },
   {
-    id: 'bardhe-tiranes', group: 'olives', kind: 'fruit', name_sq: 'Ulliri i Bardhë i Tiranës', name: 'White olive of Tirana', crop: 'olive, for oil',
+    id: 'bardhe-tiranes', group: 'olives', kind: 'fruit', name_sq: 'Ulliri i Bardhë i Tiranës', name: 'Tirana white olive', crop_id: 'olive', crop: 'olive, for oil',
     description: 'The main native olive of Tirana and Durrës: late-flowering, late-ripening and high in oil.',
     regions: 'Tirana and Durrës.',
     exclusivity: 'only', why: 'Named by the Ministry of Agriculture as the native olive of the Tirana area; abroad only a collection sample is known.',
@@ -152,7 +153,7 @@ export const ALBANIA = [
     confidence: 'medium',
   },
   {
-    id: 'zi-tiranes', group: 'olives', kind: 'fruit', name_sq: 'Ulliri i Zi i Tiranës', name: 'Black olive of Tirana', crop: 'olive, for oil',
+    id: 'zi-tiranes', group: 'olives', kind: 'fruit', name_sq: 'Ulliri i Zi i Tiranës', name: 'Tirana black olive', crop_id: 'olive', crop: 'olive, for oil',
     description: 'A productive, late-ripening oil olive of central and northern Albania that tolerates cold and drought.',
     regions: 'Tirana, Durrës, Krujë, Shkodër.',
     exclusivity: 'only', why: 'A local Albanian olive, listed by the Ministry of Agriculture; not found outside Albania. Local names overlap with other olives.',
@@ -162,7 +163,7 @@ export const ALBANIA = [
     confidence: 'low',
   },
   {
-    id: 'krypsi-krujes', group: 'olives', kind: 'fruit', name_sq: 'Krypsi i Krujës', name: 'Krypsi olive of Krujë', crop: 'olive, for the table and oil',
+    id: 'krypsi-krujes', group: 'olives', kind: 'fruit', name_sq: 'Krypsi i Krujës', name: 'Krujë olive (Krypsi)', crop_id: 'olive', crop: 'olive, for the table and oil',
     description: 'A native olive of Krujë, used for the table and for oil; the Krujë olive zone is named after it.',
     regions: 'Krujë.',
     exclusivity: 'only', why: 'Native to Krujë according to the Ministry of Agriculture and the olive database OleaDB; not found elsewhere.',
@@ -172,7 +173,7 @@ export const ALBANIA = [
     confidence: 'low',
   },
   {
-    id: 'boci', group: 'olives', kind: 'fruit', name_sq: 'Boçi', aka: 'Boçe', name: 'Boçi olive', crop: 'olive, for the table and oil',
+    id: 'boci', group: 'olives', kind: 'fruit', name_sq: 'Boçi', aka: 'Boçe', name: 'Boçi olive', crop_id: 'olive', crop: 'olive, for the table and oil',
     description: 'A native Tirana olive for the table and oil; low in oil, it crops heavily one year and lightly the next.',
     regions: 'Tirana, Durrës.',
     exclusivity: 'only', why: 'The Ministry of Agriculture says it has not spread beyond the Tirana area where it comes from.',
@@ -182,7 +183,7 @@ export const ALBANIA = [
     confidence: 'low',
   },
   {
-    id: 'pulazeqin', group: 'olives', kind: 'fruit', name_sq: 'Pulazeqin', aka: 'Pulazeqini', name: 'Pulazeqin olive', crop: 'olive',
+    id: 'pulazeqin', group: 'olives', kind: 'fruit', name_sq: 'Pulazeqin', aka: 'Pulazeqini', name: 'Pulazeqin olive', crop_id: 'olive', crop: 'olive',
     description: 'A little-documented native olive of Vlorë, grown alongside Kalinjot.',
     regions: 'Vlorë.',
     exclusivity: 'only', why: 'Listed as native to Vlorë by the Ministry of Agriculture and OleaDB; not found elsewhere.',
@@ -192,7 +193,7 @@ export const ALBANIA = [
     confidence: 'low',
   },
   {
-    id: 'marks', group: 'olives', kind: 'fruit', name_sq: 'Marks', aka: 'Marksi', name: 'Marks olive', crop: 'olive',
+    id: 'marks', group: 'olives', kind: 'fruit', name_sq: 'Marks', aka: 'Marksi', name: 'Marks olive', crop_id: 'olive', crop: 'olive',
     description: 'A little-documented native olive of Berat, grown beside the large-fruited Berat olive.',
     regions: 'Berat.',
     exclusivity: 'only', why: 'Listed as native to Berat by the Ministry of Agriculture and OleaDB; not found elsewhere.',
@@ -204,7 +205,7 @@ export const ALBANIA = [
 
   // ---------------- figs ----------------
   {
-    id: 'roshnik', group: 'figs', kind: 'fruit', name_sq: 'Fiku i Roshnikut', aka: 'Roshnik', name: 'Roshnik fig', crop: 'fig',
+    id: 'roshnik', group: 'figs', kind: 'fruit', name_sq: 'Fiku i Roshnikut', aka: 'Roshnik', name: 'Roshnik fig', crop_id: 'fig', crop: 'fig',
     description: 'A pale-skinned fig from Roshnik near Berat, the village’s best-known product. Eaten fresh, strung and sun-dried, or made into fig bread and jam.',
     regions: 'Roshnik and the Berat area.',
     exclusivity: 'only', why: 'The first of the six main Albanian fig varieties in the national fig study; not grown commercially elsewhere.',
@@ -214,7 +215,7 @@ export const ALBANIA = [
     confidence: 'medium',
   },
   {
-    id: 'kraps', group: 'figs', kind: 'fruit', name_sq: 'Kraps', aka: 'black Kraps i Zi and white Kraps i Bardhë', name: 'Kraps fig', crop: 'fig',
+    id: 'kraps', group: 'figs', kind: 'fruit', name_sq: 'Kraps', aka: 'black Kraps i Zi and white Kraps i Bardhë', name: 'Kraps fig', crop_id: 'fig', crop: 'fig',
     description: 'A native Tirana fig in black and white forms, with an early crop in June and a main crop in August; mostly eaten fresh.',
     regions: 'Tirana area.',
     exclusivity: 'only', why: 'One of the six main Albanian fig varieties; studied as a native variety around Tirana and not recorded elsewhere.',
@@ -224,7 +225,7 @@ export const ALBANIA = [
     confidence: 'medium',
   },
   {
-    id: 'shengjinas', group: 'figs', kind: 'fruit', name_sq: 'Shëngjinas', aka: 'black Shëngjinas i Zi and white Shëngjinas i Bardhë', name: 'St John’s fig', crop: 'fig',
+    id: 'shengjinas', group: 'figs', kind: 'fruit', name_sq: 'Shëngjinas', aka: 'black Shëngjinas i Zi and white Shëngjinas i Bardhë', name: 'St John’s fig', crop_id: 'fig', crop: 'fig',
     description: 'An early native fig from around Tirana, in black and white forms, eaten fresh. In one study it had the most antioxidants of the figs tested.',
     regions: 'Tirana area.',
     exclusivity: 'only', why: 'Studied as a native Albanian variety and held in the Albanian genebank. Early figs named after St John are common around the Mediterranean, so the name itself is not unique.',
@@ -234,7 +235,7 @@ export const ALBANIA = [
     confidence: 'medium',
   },
   {
-    id: 'rotllar', group: 'figs', kind: 'fruit', name_sq: 'Rotllar', name: 'Rotllar fig', crop: 'fig',
+    id: 'rotllar', group: 'figs', kind: 'fruit', name_sq: 'Rotllar', name: 'Rotllar fig', crop_id: 'fig', crop: 'fig',
     description: 'A Tirana fig and one of the main commercial Albanian varieties, eaten fresh and sun-dried.',
     regions: 'Tirana area.',
     exclusivity: 'only', why: 'Among the native figs “commercially most known in Albania”; not recorded elsewhere.',
@@ -244,7 +245,7 @@ export const ALBANIA = [
     confidence: 'medium',
   },
   {
-    id: 'malakuq', group: 'figs', kind: 'fruit', name_sq: 'Malakuq', name: 'Malakuq fig', crop: 'fig',
+    id: 'malakuq', group: 'figs', kind: 'fruit', name_sq: 'Malakuq', name: 'Malakuq fig', crop_id: 'fig', crop: 'fig',
     description: 'A red-skinned native fig of Elbasan, traditionally sun-dried.',
     regions: 'Elbasan area.',
     exclusivity: 'only', why: 'Described by Albanian researchers as a native Elbasan fig; not found elsewhere.',
@@ -254,7 +255,7 @@ export const ALBANIA = [
     confidence: 'low',
   },
   {
-    id: 'bishtgjati', group: 'figs', kind: 'fruit', name_sq: 'Bishtgjati', name: 'Long-stalked fig', crop: 'fig',
+    id: 'bishtgjati', group: 'figs', kind: 'fruit', name_sq: 'Bishtgjati', name: 'Long-stalked fig', crop_id: 'fig', crop: 'fig',
     description: 'A native fig of Elbasan whose name means “the long-stalked one”, used for sun-dried figs.',
     regions: 'Elbasan area.',
     exclusivity: 'only', why: 'One of the native figs “commercially most known in Albania”; not found elsewhere.',
@@ -264,7 +265,7 @@ export const ALBANIA = [
     confidence: 'low',
   },
   {
-    id: 'cipull', group: 'figs', kind: 'fruit', name_sq: 'Cipull', name: 'Cipull fig', crop: 'fig',
+    id: 'cipull', group: 'figs', kind: 'fruit', name_sq: 'Cipull', name: 'Cipull fig', crop_id: 'fig', crop: 'fig',
     description: 'A dark green fig with dark red flesh, eaten fresh; one of the six main varieties of Albania’s fig growing.',
     regions: 'Albanian fig areas; kept in the Agricultural University of Tirana’s fig collection.',
     exclusivity: 'only', why: 'Named among the six most important Albanian fig varieties; not found elsewhere.',
@@ -274,7 +275,7 @@ export const ALBANIA = [
     confidence: 'low',
   },
   {
-    id: 'dimrak', group: 'figs', kind: 'fruit', name_sq: 'Dimrak', name: 'Dimrak fig', crop: 'fig',
+    id: 'dimrak', group: 'figs', kind: 'fruit', name_sq: 'Dimrak', name: 'Dimrak fig', crop_id: 'fig', crop: 'fig',
     description: 'A small-to-medium, flattened fig; one of the six main varieties of Albania’s fig growing.',
     regions: 'Albanian fig areas; kept in the Agricultural University of Tirana’s fig collection.',
     exclusivity: 'only', why: 'Named among the six most important Albanian fig varieties; not found elsewhere.',
@@ -286,7 +287,7 @@ export const ALBANIA = [
 
   // ---------------- other fruit ----------------
   {
-    id: 'kumbulla-tropojane', group: 'fruit', kind: 'fruit', name_sq: 'Kumbulla Tropojane', aka: 'Kumbulla e Hasit', name: 'Tropoja plum', crop: 'plum',
+    id: 'kumbulla-tropojane', group: 'fruit', kind: 'fruit', name_sq: 'Kumbulla Tropojane', aka: 'Kumbulla e Hasit', name: 'Tropoja plum', crop_id: 'plum', crop: 'plum',
     description: 'A late, dark, oval plum and the most planted plum in Albania; eaten fresh and made into prunes, jam and plum raki.',
     regions: 'From Tropojë; also Has, Kukës, Pukë, and plantings around Durrës and Tirana.',
     exclusivity: 'almost-only', why: 'A native Albanian variety, over half of Albania’s plum trees; it is also mentioned among plums grown just across the border in Kosovo.',
@@ -296,7 +297,7 @@ export const ALBANIA = [
     confidence: 'medium',
   },
   {
-    id: 'qershia-godoleshit', group: 'fruit', kind: 'fruit', name_sq: 'Qershia e Godoleshit', name: 'Godolesh cherry', crop: 'sweet cherry',
+    id: 'qershia-godoleshit', group: 'fruit', kind: 'fruit', name_sq: 'Qershia e Godoleshit', name: 'Godolesh cherry', crop_id: 'sweet-cherry', crop: 'sweet cherry',
     description: 'A local sweet cherry from Godolesh in the Elbasan hills, known as “the village of cherries”, sold fresh.',
     regions: 'Godolesh, Elbasan.',
     exclusivity: 'only', why: 'Growers and trade press call it a native cherry found only in Godolesh; no formal variety record or protection yet.',
@@ -306,7 +307,7 @@ export const ALBANIA = [
     confidence: 'low',
   },
   {
-    id: 'boronica-tropojes', group: 'fruit', kind: 'fruit', name_sq: 'Boronica e Bjeshkëve të Tropojës', name: 'Tropoja Alps blueberries', crop: 'wild bilberry',
+    id: 'boronica-tropojes', group: 'fruit', kind: 'fruit', name_sq: 'Boronica e Bjeshkëve të Tropojës', name: 'Tropoja mountain blueberries', crop_id: 'blueberry', crop: 'wild bilberry',
     description: 'Small wild bilberries picked by hand on Tropoja’s high pastures; eaten fresh or dried, and exported.',
     regions: 'Tropojë highlands: Gash, Bytyç, Nikaj-Mërtur, Krasniqe.',
     exclusivity: 'origin-only', why: 'Wild bilberries grow all over Europe’s mountains; the registered name “Boronica e Bjeshkëve të Tropojës” belongs to Tropoja.',
@@ -316,7 +317,7 @@ export const ALBANIA = [
     confidence: 'medium',
   },
   {
-    id: 'boronica-kukesit', group: 'fruit', kind: 'fruit', name_sq: 'Boronica e Bjeshkëve Kuksiane', name: 'Kukës highland blueberries', crop: 'wild bilberry',
+    id: 'boronica-kukesit', group: 'fruit', kind: 'fruit', name_sq: 'Boronica e Bjeshkëve Kuksiane', name: 'Kukës mountain blueberries', crop_id: 'blueberry', crop: 'wild bilberry',
     description: 'Wild bilberries from the Kukës mountains, Albania’s largest wild blueberry area, where pickers camp on the pastures; sold fresh or dried.',
     regions: 'Kukës highlands.',
     exclusivity: 'origin-only', why: 'The same wild bilberry grows across the Balkans; the registered name belongs to the Kukës highlands.',
@@ -328,7 +329,7 @@ export const ALBANIA = [
 
   // ---------------- nuts ----------------
   {
-    id: 'geshtenja-malesise', group: 'nuts', kind: 'nut', name_sq: 'Gështenja e Malësisë së Madhe', name: 'Malësia e Madhe chestnuts', crop: 'sweet chestnut',
+    id: 'geshtenja-malesise', group: 'nuts', kind: 'nut', name_sq: 'Gështenja e Malësisë së Madhe', name: 'Malësia e Madhe chestnuts', crop_id: 'chestnut', crop: 'sweet chestnut',
     description: 'Sweet chestnuts from the old groves of the highlands north of Shkodër, especially around Reç; roasted or boiled, sold fresh in autumn.',
     regions: 'Malësi e Madhe, especially Reç.',
     exclusivity: 'origin-only', why: 'Chestnut trees grow across the Balkans; the name is protected in the EU (Regulation 2025/1343) for chestnuts from this area only.',
@@ -338,7 +339,7 @@ export const ALBANIA = [
     confidence: 'high',
   },
   {
-    id: 'geshtenja-tropojes', group: 'nuts', kind: 'nut', name_sq: 'Gështenja e Tropojës', name: 'Tropoja chestnuts', crop: 'sweet chestnut',
+    id: 'geshtenja-tropojes', group: 'nuts', kind: 'nut', name_sq: 'Gështenja e Tropojës', name: 'Tropoja chestnuts', crop_id: 'chestnut', crop: 'sweet chestnut',
     description: 'Large, sweet chestnuts from Albania’s biggest chestnut forest around Bajram Curri; roasted, boiled or used in sweets.',
     regions: 'Tropojë: Bajram Curri, Dragobi, Bujan. About 90% of Albania’s chestnuts.',
     exclusivity: 'origin-only', why: 'The chestnut tree is common in the region; the name “Gështenja e Tropojës” is a registered Albanian geographical indication.',
@@ -348,7 +349,7 @@ export const ALBANIA = [
     confidence: 'high',
   },
   {
-    id: 'lajthi-visokes', group: 'nuts', kind: 'nut', name_sq: 'Lajthi e Visokës', aka: 'Visoka', name: 'Visoka hazelnut', crop: 'hazelnut',
+    id: 'lajthi-visokes', group: 'nuts', kind: 'nut', name_sq: 'Lajthi e Visokës', aka: 'Visoka', name: 'Visoka hazelnut', crop_id: 'hazelnut', crop: 'hazelnut',
     description: 'An old local Albanian hazelnut, recorded as highly productive and considered the best Albanian variety.',
     regions: 'Kept in the Albanian genebank and fruit collection at Kamëz; where it is grown is not recorded.',
     exclusivity: 'only', why: 'Listed by FAO as an Albanian variety and held in the Albanian genebank as a traditional variety; not found elsewhere.',
@@ -358,7 +359,7 @@ export const ALBANIA = [
     confidence: 'low',
   },
   {
-    id: 'melcani', group: 'nuts', kind: 'nut', name_sq: 'Melçani', name: 'Melçani almond', crop: 'almond',
+    id: 'melcani', group: 'nuts', kind: 'nut', name_sq: 'Melçani', name: 'Melçani almond', crop_id: 'almond', crop: 'almond',
     description: 'A local Albanian almond variety, recorded as highly productive.',
     regions: 'Kept at the fruit tree institute in Kamëz; almonds are grown mainly on the coast (Durrës, Fier, Vlorë).',
     exclusivity: 'only', why: 'Listed in FAO’s almond inventory as an Albanian variety; not found elsewhere. The records are old.',
@@ -368,7 +369,7 @@ export const ALBANIA = [
     confidence: 'low',
   },
   {
-    id: 'gujadeholla', group: 'nuts', kind: 'nut', name_sq: 'Gujadëholla', name: 'Gujadëholla almond', crop: 'almond',
+    id: 'gujadeholla', group: 'nuts', kind: 'nut', name_sq: 'Gujadëholla', name: 'Gujadëholla almond', crop_id: 'almond', crop: 'almond',
     description: 'A local Albanian almond variety, recorded as highly productive.',
     regions: 'Kept at the fruit tree institute in Kamëz; probably from Frakull near Fier.',
     exclusivity: 'only', why: 'Listed in FAO’s almond inventory as an Albanian variety; not found elsewhere. The records are old.',
@@ -380,7 +381,7 @@ export const ALBANIA = [
 
   // ---------------- vegetables and beans ----------------
   {
-    id: 'fasulja-lekbibajt', group: 'vegetables', kind: 'legume', name_sq: 'Fasulja kacavjerrëse e Lekbibajt', name: 'Lekbibaj climbing bean', crop: 'climbing bean, dried',
+    id: 'fasulja-lekbibajt', group: 'vegetables', kind: 'legume', name_sq: 'Fasulja kacavjerrëse e Lekbibajt', name: 'Lekbibaj climbing bean', crop_id: 'dry-beans', crop: 'climbing bean, dried',
     description: 'A small white kidney bean grown among maize in the mountain villages of Tropojë for over 100 years, from seed saved in families. Cooked as fasule në vorbe, a clay-pot stew with dried meat and red pepper.',
     regions: 'Lekbibaj and Nikaj-Mërtur, Tropojë.',
     exclusivity: 'only', why: 'On the Slow Food Ark of Taste as a local variety of the Tropojë mountain villages, one of the rarest Albanian beans.',
@@ -390,7 +391,7 @@ export const ALBANIA = [
     confidence: 'high',
   },
   {
-    id: 'qepa-drishtit', group: 'vegetables', kind: 'vegetable', name_sq: 'Qepa e Drishtit', name: 'Drisht onion', crop: 'onion',
+    id: 'qepa-drishtit', group: 'vegetables', kind: 'vegetable', name_sq: 'Qepa e Drishtit', name: 'Drisht onion', crop_id: 'onion', crop: 'onion',
     description: 'A native onion from Drisht near Shkodër, grown from farm-saved seed; mild, preferred for eating fresh and in traditional Shkodër dishes.',
     regions: 'Drisht and about ten nearby villages, Postribë, Shkodër.',
     exclusivity: 'only', why: 'Called a native (autochthonous) variety by the Ministry of Agriculture; about a third of the onions grown in its area.',
@@ -400,3 +401,6 @@ export const ALBANIA = [
     confidence: 'low',
   },
 ];
+
+// Fruits, vegetables and nuts grown in Albania, filled in from research.
+export const CROPS = [];

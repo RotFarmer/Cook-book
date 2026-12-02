@@ -201,6 +201,10 @@ button { -webkit-tap-highlight-color: transparent; }
 .mcell { display: grid; place-items: center; height: 20px; border-radius: 6px; background: var(--sunk); color: var(--ink-3); font-size: 10px; font-weight: 600; line-height: 1; }
 .mcell.growing { background: var(--yolk-soft); color: var(--ink-2); }
 .mcell.harvest { background: var(--yolk); color: var(--on-yolk); }
+.mcell.glass { background: var(--surface); color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--yolk); background-image: radial-gradient(var(--yolk) 1px, transparent 1.2px); background-size: 4px 4px; }
+.mcell.glass.now { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.mcell.key { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: middle; }
 .mcell.now { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .row.produce { align-items: center; }
 .row-note.inline { display: inline; }
