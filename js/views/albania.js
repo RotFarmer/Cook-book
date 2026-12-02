@@ -13,12 +13,23 @@ const monthName = m => LONG.format(MONTHS[m - 1]);
 const monthLetter = m => SHORT.format(MONTHS[m - 1]).charAt(0).toUpperCase();
 
 const GROUPS = [
-  ['fruit', 'Fruit'],
-  ['vegetable', 'Vegetables'],
-  ['legume', 'Beans'],
-  ['nut', 'Nuts'],
-  ['herb', 'Herbs'],
+  ['grapes', 'Grapes'],
+  ['olives', 'Olives'],
+  ['figs', 'Figs'],
+  ['fruit', 'Other fruit'],
+  ['nuts', 'Nuts'],
+  ['vegetables', 'Vegetables and beans'],
 ];
+const RANK = { high: 0, medium: 1, low: 2 };
+
+// "Autumn", "Summer and autumn": the seasons the harvest months fall in.
+const SEASON_OF = m => (m === 12 || m <= 2 ? 'winter' : m <= 5 ? 'spring' : m <= 8 ? 'summer' : 'autumn');
+export function seasons(months) {
+  const out = [];
+  for (const m of months) if (!out.includes(SEASON_OF(m))) out.push(SEASON_OF(m));
+  const text = out.length > 1 ? `${out.slice(0, -1).join(', ')} and ${out.at(-1)}` : out[0] || '';
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
 
 export const EXCLUSIVITY = {
   only: { label: 'Only in Albania', text: 'A native Albanian variety that is not grown anywhere else.' },
@@ -72,7 +83,7 @@ function open(item) {
       h('section', { class: 'recipe-part' },
         h('h3', null, 'Season'),
         strip(item, new Date().getMonth() + 1),
-        h('p', null, h('strong', null, 'In season: '), monthRange(item.harvest) || 'not known'),
+        h('p', null, h('strong', null, 'In season: '), item.harvest.length ? `${seasons(item.harvest)}: ${monthRange(item.harvest)}` : 'not known'),
         item.growing.length > 0 && h('p', null, h('strong', null, 'Growing: '), monthRange(item.growing)),
         item.season && h('p', { class: 'hint' }, item.season)),
       item.regions && h('section', { class: 'recipe-part' }, h('h3', null, 'Where it grows'), h('p', null, item.regions)),
@@ -92,11 +103,13 @@ function open(item) {
 
 export function render(root, ctx) {
   const now = new Date().getMonth() + 1;
-  const items = ALBANIA.slice().sort((a, b) => a.name_sq.localeCompare(b.name_sq, 'sq'));
+  // Best documented first within each group, then A to Z.
+  const items = ALBANIA.slice().sort((a, b) =>
+    (RANK[a.confidence] ?? 3) - (RANK[b.confidence] ?? 3) || a.name_sq.localeCompare(b.name_sq, 'sq'));
 
   root.append(
     h('div', { class: 'view-head' }, h('h1', null, 'Albania')),
-    h('p', { class: 'quiet' }, 'Native Albanian fruits and vegetables, grown only or almost only in Albania, and when they are in season.'));
+    h('p', { class: 'quiet' }, 'Native Albanian fruits, nuts and vegetables, grown only or almost only in Albania, and when they are in season.'));
 
   if (!items.length) {
     root.append(empty('Nothing here yet', 'The list of Albanian varieties is still being put together.'));
@@ -118,19 +131,19 @@ export function render(root, ctx) {
   if (!shown.length) {
     root.append(h('p', { class: 'quiet center' }, `Nothing on this list is in season in ${monthName(month)}.`));
   } else {
-    for (const [kind, title] of GROUPS) {
-      const list = shown.filter(it => it.kind === kind);
+    for (const [group, title] of GROUPS) {
+      const list = shown.filter(it => it.group === group);
       if (!list.length) continue;
       root.append(h('section', { class: 'group' },
         h('h2', { class: 'group-title' }, title, h('span', { class: 'count' }, list.length)),
         h('div', { class: 'list' }, list.map(it => h('button', { class: 'row produce', type: 'button', onclick: () => open(it) },
           h('span', { class: 'row-main' },
             h('span', null, it.name_sq, h('span', { class: 'row-note inline' }, ' · ' + it.crop)),
-            h('span', { class: 'row-note' }, (EXCLUSIVITY[it.exclusivity] || {}).label || ''),
+            h('span', { class: 'row-note' }, [(EXCLUSIVITY[it.exclusivity] || {}).label, it.harvest.length ? seasons(it.harvest) : 'Season not known'].filter(Boolean).join(' · ')),
             strip(it, now)))))));
     }
   }
 
   root.append(h('p', { class: 'hint' },
-    'Hardly any fruit or vegetable species grows only in Albania. These are native Albanian varieties and Albania-only protected products; each says how exclusive it is. Months are for Albania and vary with altitude and the year.'));
+    'Hardly any fruit or vegetable species grows only in Albania. These are native Albanian varieties and Albania-only protected products; each says how exclusive it is. Few native vegetables are written about, so that group is short. Months are for Albania and shift with altitude and the year.'));
 }
