@@ -8,7 +8,6 @@ on:
     paths-ignore:
       - '**.pdf'
       - '**.md'
-      - 'data/**'   # reference data the app does not ship
       - 'tools/**'  # developer scripts
   workflow_dispatch:
 

@@ -14,6 +14,9 @@ A small personal app for a raw primal diet. Five sections:
 - **Weight** – body weight over time, with a chart.
 - **Lists** – a to-do list and a to-buy list.
 - **Notes** – free-text notes, shown with Markdown formatting (headings, bold, italics, dividers, lists).
+- **Albania** – pick a month and see the fruits, vegetables, and tubers and roots in season from
+  Albanian soil, each marked fresh, greenhouse, wild or stored, with a warning when shops often add
+  imports that month.
 
 Settings has six quiet colour themes; light and dark follow the device.
 
@@ -62,6 +65,7 @@ js/metric.js          rewrites ounces and pounds in recipes as grams
 js/markdown.js        Markdown rendering for notes
 js/data/recipes.pack.js  the recipe collection, locked (made by tools/pack-recipes.mjs)
 js/data/corrections.js   corrections applied once to collections already stored
+js/data/albania.js    the Albania month-by-month produce list (checked by tools/validate-albania.mjs)
 android/              the Android shell and its build
 ```
 
