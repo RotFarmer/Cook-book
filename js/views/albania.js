@@ -26,6 +26,12 @@ export const EXCLUSIVITY = {
   'origin-only': { label: 'Protected Albanian origin', text: 'The plant also grows elsewhere, but this named product can only come from this part of Albania.' },
 };
 
+const EVIDENCE = {
+  high: 'Well documented.',
+  medium: 'Documented, though some details are thin.',
+  low: 'Little has been written about it, so treat the details as a best guess.',
+};
+
 let month = 0; // 0 = all months; otherwise show what is in season that month
 
 /** "September to November", "July and August", "October", or a list for gaps. */
@@ -60,6 +66,7 @@ function open(item) {
     title: item.name_sq,
     content: [
       h('p', { class: 'quiet' }, [item.name !== item.name_sq && item.name, item.crop].filter(Boolean).join(' · ')),
+      item.aka && h('p', { class: 'hint' }, 'Also called ' + item.aka),
       ex && h('div', { class: 'excl' }, h('span', { class: 'chip tag excl-' + item.exclusivity }, ex.label), h('p', { class: 'hint' }, item.why || ex.text)),
       h('p', null, item.description),
       h('section', { class: 'recipe-part' },
@@ -71,6 +78,7 @@ function open(item) {
       item.regions && h('section', { class: 'recipe-part' }, h('h3', null, 'Where it grows'), h('p', null, item.regions)),
       item.sources && item.sources.length > 0 && h('section', { class: 'recipe-part' },
         h('h3', null, 'Sources'),
+        EVIDENCE[item.confidence] && h('p', { class: 'hint' }, EVIDENCE[item.confidence]),
         h('ul', { class: 'sources' }, item.sources.map(url => {
           let host = url;
           try {
