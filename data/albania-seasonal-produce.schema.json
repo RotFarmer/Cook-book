@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "albania-seasonal-produce.schema.json",
+  "title": "Albanian seasonal produce",
+  "description": "Fruits, vegetables, tubers and roots grown or wild-foraged in Albania, by month. Nothing that is only imported.",
+  "type": "object",
+  "required": ["meta", "produce", "months"],
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["version", "updated", "availability_types", "notes"],
+      "properties": {
+        "version": { "type": "integer", "minimum": 1 },
+        "updated": { "type": "string", "format": "date" },
+        "availability_types": { "type": "object" },
+        "notes": { "type": "array", "items": { "type": "string" } },
+        "changes_from_source": { "type": "array", "items": { "type": "string" } },
+        "open_questions": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "produce": {
+      "description": "Catalogue: one entry per crop, keyed by id. Month-independent facts.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": { "$ref": "#/$defs/crop" }
+    },
+    "months": {
+      "type": "object",
+      "required": ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"],
+      "additionalProperties": false,
+      "patternProperties": { "^[a-z]+$": { "$ref": "#/$defs/month" } }
+    }
+  },
+  "$defs": {
+    "category": { "enum": ["fruit", "vegetable", "tuber_root"] },
+    "availability_type": { "enum": ["peak_harvest", "storage", "wild_foraged", "early_greenhouse"] },
+    "crop": {
+      "type": "object",
+      "required": ["id", "english_name", "albanian_name", "category", "key_regions", "months_available"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "english_name": { "type": "string", "minLength": 1 },
+        "albanian_name": { "type": "string", "minLength": 1 },
+        "albanian_name_alt": { "type": "string" },
+        "category": { "$ref": "#/$defs/category" },
+        "key_regions": { "type": "array", "items": { "type": "string" } },
+        "months_available": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 12 }, "uniqueItems": true },
+        "note": { "type": "string" }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "required": ["id", "english_name", "albanian_name", "category", "availability_type", "import_overlap_warning", "key_regions"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "english_name": { "type": "string" },
+        "albanian_name": { "type": "string" },
+        "category": { "$ref": "#/$defs/category" },
+        "availability_type": { "$ref": "#/$defs/availability_type" },
+        "import_overlap_warning": { "type": "boolean" },
+        "key_regions": { "type": "array", "items": { "type": "string" } },
+        "note": { "type": "string" }
+      }
+    },
+    "month": {
+      "type": "object",
+      "required": ["month", "name", "fruits", "vegetables", "tubers_and_roots"],
+      "additionalProperties": false,
+      "properties": {
+        "month": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "name": { "type": "string" },
+        "fruits": { "type": "array", "items": { "allOf": [{ "$ref": "#/$defs/entry" }, { "properties": { "category": { "const": "fruit" } } }] } },
+        "vegetables": { "type": "array", "items": { "allOf": [{ "$ref": "#/$defs/entry" }, { "properties": { "category": { "const": "vegetable" } } }] } },
+        "tubers_and_roots": { "type": "array", "items": { "allOf": [{ "$ref": "#/$defs/entry" }, { "properties": { "category": { "const": "tuber_root" } } }] } }
+      }
+    }
+  }
+}
