@@ -10,8 +10,6 @@ import * as habits from './views/habits.js';
 import * as weight from './views/weight.js';
 import * as lists from './views/lists.js';
 import * as notes from './views/notes.js';
-import * as albania from './views/albania.js';
-import { ALBANIA } from './data/albania.js';
 
 const TABS = [
   { id: 'recipes', label: 'Recipes', icon: 'book', view: recipes },
@@ -21,8 +19,6 @@ const TABS = [
   { id: 'weight', label: 'Weight', icon: 'trend', view: weight },
   { id: 'lists', label: 'Lists', icon: 'list', view: lists },
   { id: 'notes', label: 'Notes', icon: 'note', view: notes },
-  // shown once there is something in it
-  ...(ALBANIA.length ? [{ id: 'albania', label: 'Albania', icon: 'leaf', view: albania }] : []),
 ];
 const PREF = 'primal-cookbook-ui:tab';
 const PREF_PALETTE = 'primal-cookbook-ui:palette';
