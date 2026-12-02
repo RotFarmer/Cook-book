@@ -196,6 +196,20 @@ button { -webkit-tap-highlight-color: transparent; }
 .block.on .egg::before { border-color: transparent; }
 .block.on h2, .block.on .block-text { color: var(--ink-3); }
 
+/* ---------- Albania: month strip and labels ---------- */
+.mstrip { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; margin-top: 6px; max-width: 360px; }
+.mcell { display: grid; place-items: center; height: 20px; border-radius: 6px; background: var(--sunk); color: var(--ink-3); font-size: 10px; font-weight: 600; line-height: 1; }
+.mcell.growing { background: var(--yolk-soft); color: var(--ink-2); }
+.mcell.harvest { background: var(--yolk); color: var(--on-yolk); }
+.mcell.now { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.row.produce { align-items: center; }
+.row-note.inline { display: inline; }
+.chip.today:not(.on) { box-shadow: inset 0 0 0 1px var(--ink-3); }
+.excl { display: grid; gap: 4px; justify-items: start; }
+.chip.excl-only, .chip.excl-almost-only { background: var(--yolk-soft); }
+.sources { margin: 0; padding-left: 20px; display: grid; gap: 4px; overflow-wrap: anywhere; }
+.sources a { color: var(--ink-2); }
+
 /* ---------- notes ---------- */
 .note-card { display: grid; gap: 6px; width: 100%; padding: 14px 16px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-l); cursor: pointer; }
 .note-card:hover { background: var(--sunk); }
