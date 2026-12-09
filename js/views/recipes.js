@@ -18,12 +18,17 @@ try {
   cat = localStorage.getItem(PREF_FILTER) || 'all';
 } catch { /* remembering the filter is only a convenience */ }
 let chipScroll = null; // sideways scroll of the filter row; null until it is first drawn
-let refocus = null; // data-key of the control to focus after a redraw
+let refocus = null; // {key, nth}: the control to focus after a redraw
+
+// The elements carrying a data-key. A recipe filed under two ailments is listed twice in the
+// Ailments view, so a key can match more than one.
+const withKey = (root, key) => [...root.querySelectorAll('[data-key]')].filter(e => e.getAttribute('data-key') === key);
 
 // A sheet's onclose: redraw this screen, then give focus back to `key` (the recipe's row, or the
-// button that opened the sheet), since the redraw replaces the element that had it.
+// button that opened the sheet), since the redraw replaces the element that had it. The sheet has
+// just put focus back on the copy that opened it, so that same copy is the one focused again.
 const redrawFocusing = (ctx, key) => () => {
-  refocus = key;
+  refocus = { key, nth: Math.max(0, withKey(document, key).indexOf(document.activeElement)) };
   ctx.refresh();
 };
 
@@ -201,9 +206,17 @@ export function render(root, ctx) {
   function fill() {
     const all = allRecipes();
     const cats = categories();
-    // A remembered category that no longer exists (removed, or the collection is still locked)
-    // falls back to All for now; the remembered choice is only replaced when you pick another.
-    if (!['all', 'saved', TRIED, UNTRIED, AILMENTS].includes(cat) && !cats.includes(cat)) cat = 'all';
+    // A category that no longer exists falls back to All, and is forgotten so it does not come
+    // back by itself if a category of that name turns up again later. While the collection is
+    // locked its categories are only missing for now, so the remembered one is kept.
+    if (!['all', 'saved', TRIED, UNTRIED, AILMENTS].includes(cat) && !cats.includes(cat)) {
+      cat = 'all';
+      if (!locked) {
+        try {
+          localStorage.removeItem(PREF_FILTER);
+        } catch { /* fine */ }
+      }
+    }
 
     const chip = (id, label) => h('button', {
       class: 'chip' + (cat === id ? ' on' : ''), type: 'button', 'aria-pressed': String(cat === id),
@@ -294,11 +307,13 @@ export function render(root, ctx) {
   draw();
 
   // Give focus back after a sheet closed (keyboard and screen readers), without moving the page.
-  // The same recipe can be listed twice (under two ailments); the first one gets it.
-  const key = refocus;
+  const want = refocus;
   refocus = null;
-  const el = key && [...root.querySelectorAll('[data-key]')].find(e => e.getAttribute('data-key') === key);
-  if (el) el.focus({ preventScroll: true });
+  if (want) {
+    const copies = withKey(root, want.key);
+    const el = copies[want.nth] || copies[0];
+    if (el) el.focus({ preventScroll: true });
+  }
 }
 
 // Your own categories: add new ones, or remove ones you added.

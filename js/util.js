@@ -179,7 +179,9 @@ export function sheet({ title, content, footer, onclose }) {
       stack.splice(i, 1);
       scrim.remove();
       if (!stack.length) document.documentElement.classList.remove('has-sheet');
-      if (prevFocus && prevFocus.isConnected) prevFocus.focus();
+      // Without scrolling: the page could not move while the sheet was open, so the control is
+      // where it was, and a keyboard still up would otherwise drag the page along.
+      if (prevFocus && prevFocus.isConnected) prevFocus.focus({ preventScroll: true });
       if (onclose) onclose();
     },
   };
