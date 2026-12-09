@@ -7,8 +7,25 @@ import { unlock, packCount } from '../unlock.js';
 import { RECIPES } from '../data/recipes.js';
 
 let q = '';
-let cat = 'all';
 const MAX_PHOTOS = 4;
+
+// Closing a recipe redraws this screen, so what it should come back to is kept here rather than
+// in the drawn page: the filter you chose (also remembered on the device, so it survives the app
+// being reopened), how far the row of filters is scrolled sideways, and what gets focus back.
+const PREF_FILTER = 'primal-cookbook-ui:recipes-filter';
+let cat = 'all';
+try {
+  cat = localStorage.getItem(PREF_FILTER) || 'all';
+} catch { /* remembering the filter is only a convenience */ }
+let chipScroll = null; // sideways scroll of the filter row; null until it is first drawn
+let refocus = null; // data-key of the control to focus after a redraw
+
+// A sheet's onclose: redraw this screen, then give focus back to `key` (the recipe's row, or the
+// button that opened the sheet), since the redraw replaces the element that had it.
+const redrawFocusing = (ctx, key) => () => {
+  refocus = key;
+  ctx.refresh();
+};
 
 // Built-in recipes, the book collection, then your own. Items are copies tagged with where
 // they are kept (_key); use locate() to reach the stored recipe itself.
@@ -129,7 +146,10 @@ function unlockCard(ctx) {
 
 export function render(root, ctx) {
   const locked = packCount > 0 && !store.data.settings.unlocked && !store.libraryRecipes().length;
-  const chipsEl = h('div', { class: 'chips scroll' });
+  const chipsEl = h('div', {
+    class: 'chips scroll', role: 'group', 'aria-label': 'Show',
+    onscroll: () => { chipScroll = chipsEl.scrollLeft; },
+  });
   const listEl = h('div', { class: 'stack' });
   const searchIn = h('input', {
     type: 'search', id: 'recipe-search', placeholder: 'Search recipes or ingredients', autocomplete: 'off',
@@ -140,23 +160,59 @@ export function render(root, ctx) {
   root.append(
     h('div', { class: 'view-head' },
       h('h1', null, 'Recipes'),
-      h('button', { class: 'btn primary small', type: 'button', onclick: () => editRecipe(null, ctx) }, icon('plus', 18), 'Add recipe')),
+      h('button', { class: 'btn primary small', type: 'button', 'data-key': 'add-recipe', onclick: () => editRecipe(null, ctx) }, icon('plus', 18), 'Add recipe')),
     ...(locked ? [unlockCard(ctx)] : []), // plain DOM append would print a bare `false`
     searchIn, chipsEl, listEl);
 
-  function draw() {
+  // `reveal`: also bring the chosen filter fully into sight (after a tap, or when it changed).
+  function draw(reveal = false) {
+    const was = cat;
+    fill();
+    placeChips(reveal || cat !== was);
+  }
+
+  // Puts the filter row back where it was scrolled to; with `reveal`, or the first time it is
+  // drawn, then slides it just far enough to show the chosen filter whole. Sideways only, so the
+  // page does not move. It reads the layout, so it runs once the list is drawn and the page is its
+  // full height again (reading it while the list was empty would pull the page to the top).
+  function placeChips(reveal) {
+    if (chipsEl.hidden) return;
+    if (chipScroll === null) reveal = true;
+    else chipsEl.scrollLeft = chipScroll;
+    const on = reveal && chipsEl.querySelector('.chip.on');
+    if (on) {
+      const row = chipsEl.getBoundingClientRect();
+      const box = on.getBoundingClientRect();
+      const margin = 16; // a little of the neighbouring chip stays in sight
+      if (box.left < row.left) chipsEl.scrollLeft -= row.left - box.left + margin;
+      else if (box.right > row.right) chipsEl.scrollLeft += box.right - row.right + margin;
+    }
+    chipScroll = chipsEl.scrollLeft;
+  }
+
+  function pick(id) {
+    cat = id;
+    try {
+      localStorage.setItem(PREF_FILTER, id);
+    } catch { /* fine */ }
+    draw(true);
+  }
+
+  function fill() {
     const all = allRecipes();
     const cats = categories();
+    // A remembered category that no longer exists (removed, or the collection is still locked)
+    // falls back to All for now; the remembered choice is only replaced when you pick another.
     if (!['all', 'saved', TRIED, UNTRIED, AILMENTS].includes(cat) && !cats.includes(cat)) cat = 'all';
 
     const chip = (id, label) => h('button', {
       class: 'chip' + (cat === id ? ' on' : ''), type: 'button', 'aria-pressed': String(cat === id),
-      onclick: () => { cat = id; draw(); },
+      onclick: () => pick(id),
     }, label);
     chipsEl.replaceChildren(chip('all', `All ${all.length}`), chip('saved', 'Favorites'), chip(TRIED, 'Tried'), chip(UNTRIED, 'To try'),
       chip(AILMENTS, 'Ailments'),
       ...cats.map(c => chip(c, c)),
-      h('button', { class: 'chip add', type: 'button', onclick: () => manageCategories(ctx) }, icon('plus', 14), 'Category'));
+      h('button', { class: 'chip add', type: 'button', 'data-key': 'add-category', onclick: () => manageCategories(ctx) }, icon('plus', 14), 'Category'));
     chipsEl.hidden = !all.length;
     searchIn.hidden = !all.length;
 
@@ -192,7 +248,7 @@ export function render(root, ctx) {
       const sub = [showCat && r.category, r._key === 'recipes' && 'My recipe'].filter(Boolean).join(' · ');
       const fav = isSaved(r);
       return h('div', { class: 'row recipe' },
-        h('button', { class: 'row-open', type: 'button', onclick: () => openRecipe(r.id, ctx) },
+        h('button', { class: 'row-open', type: 'button', 'data-key': 'recipe:' + r.id, onclick: () => openRecipe(r.id, ctx) },
           h('span', { class: 'row-main' }, h('span', null, r.title), sub && h('span', { class: 'row-note' }, sub)),
           r.photos && r.photos.length > 0 && h('span', { class: 'row-mark quiet-mark', 'aria-label': 'Has photos' }, icon('image', 18)),
           isTried(r) && h('span', { class: 'row-mark tried-mark', 'aria-label': 'Tried' }, icon('check', 18))),
@@ -236,6 +292,13 @@ export function render(root, ctx) {
     }
   }
   draw();
+
+  // Give focus back after a sheet closed (keyboard and screen readers), without moving the page.
+  // The same recipe can be listed twice (under two ailments); the first one gets it.
+  const key = refocus;
+  refocus = null;
+  const el = key && [...root.querySelectorAll('[data-key]')].find(e => e.getAttribute('data-key') === key);
+  if (el) el.focus({ preventScroll: true });
 }
 
 // Your own categories: add new ones, or remove ones you added.
@@ -285,7 +348,7 @@ function manageCategories(ctx) {
       listEl,
       h('p', { class: 'hint' }, 'Removing a category here does not change recipes already filed under it.'),
     ],
-    onclose: ctx.refresh,
+    onclose: redrawFocusing(ctx, 'add-category'),
   });
 }
 
@@ -430,7 +493,7 @@ export function openRecipe(id, ctx) {
       h('span', { class: 'grow' }),
       heart,
     ],
-    onclose: ctx.refresh,
+    onclose: redrawFocusing(ctx, 'recipe:' + r.id),
   });
 }
 
@@ -573,6 +636,6 @@ function editRecipe(r, ctx) {
       field('Notes', notes),
     ],
     footer: [h('span', { class: 'grow' }), saveBtn],
-    onclose: ctx.refresh,
+    onclose: redrawFocusing(ctx, r ? 'recipe:' + r.id : 'add-recipe'),
   });
 }
