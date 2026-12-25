@@ -2,12 +2,14 @@
 
 import { store } from '../store.js';
 import { h, icon, empty, confirmBtn, today, addDays, parseYmd, shortDate, fullDate, toast, sheet, field } from '../util.js';
-import { startOf, goalStatus, pace, estimate, needed, onTrack } from '../goal.js';
+import { cleanGoal, startOf, goalStatus, isStale, pace, estimate, needed, onTrack } from '../goal.js';
 
 const KG_PER_LB = 0.45359237;
 const RANGES = [['1m', '1 month', 31], ['3m', '3 months', 92], ['1y', '1 year', 366], ['all', 'All', 0]];
 let range = '3m';
-let refocus = null; // data-key of the button to focus once the goal sheet has closed and the screen is redrawn
+let refocus = []; // data-keys to try for focus once the goal sheet has closed and the screen is redrawn
+// A weigh-in being typed survives the screen being redrawn (closing the goal sheet redraws it).
+let draft = { date: '', value: '', unit: '' };
 
 const WITH_YEAR = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 // "Mar 1", or "Mar 1, 2027" when it is not this year.
@@ -21,21 +23,26 @@ export function render(root, ctx) {
   const round = kg => Math.round(inUnit(kg) * 10) / 10; // the number shown on screen
   const u = { unit, inUnit, show, round };
   const entries = store.data.weights.entries.slice().sort((a, b) => a.date.localeCompare(b.date));
-  const goal = store.data.weights.goal || null;
+  const goal = cleanGoal(store.data.weights.goal); // null for none, or for stored data that is not a usable goal
 
   const unitBtn = u => h('button', {
     class: 'seg' + (unit === u ? ' on' : ''), type: 'button', 'aria-pressed': String(unit === u),
-    onclick: () => { settings.unit = u; store.save('settings'); ctx.refresh(); },
+    onclick: () => { settings.unit = u; store.save('settings'); draft.value = ''; ctx.refresh(); },
   }, u);
   root.append(h('div', { class: 'view-head' },
     h('h1', null, 'Body weight'),
     h('div', { class: 'segs', role: 'group', 'aria-label': 'Unit' }, unitBtn('lb'), unitBtn('kg'))));
 
   // ---- add / replace an entry ----
-  const dateIn = h('input', { type: 'date', id: 'weight-date', 'aria-label': 'Date', value: today(), max: today() });
+  if (draft.unit !== unit) draft = { date: '', value: '', unit };
+  const dateIn = h('input', {
+    type: 'date', id: 'weight-date', 'aria-label': 'Date', value: draft.date && draft.date <= today() ? draft.date : today(), max: today(),
+    onchange: e => { draft.date = e.target.value; },
+  });
   const valueIn = h('input', {
     type: 'number', id: 'weight-value', inputmode: 'decimal', step: '0.1', min: '1', max: '1500',
-    placeholder: 'Weight', 'aria-label': `Weight in ${unit}`,
+    placeholder: 'Weight', 'aria-label': `Weight in ${unit}`, value: draft.value,
+    oninput: e => { draft.value = e.target.value; },
   });
   const form = h('form', {
     class: 'add-row weight-form',
@@ -54,9 +61,16 @@ export function render(root, ctx) {
       if (existing) existing.kg = kg;
       else list.push({ date: d, kg });
       list.sort((a, b) => a.date.localeCompare(b.date));
+      // A goal set before any weigh-in is measured from the first one that comes.
+      if (goal && !(goal.startKg > 0)) {
+        const first = startOf(goal, list);
+        Object.assign(store.data.weights.goal, { startKg: first.kg, startDate: first.date });
+      }
       store.save('weights');
-      const after = goal && goalStatus(goal, list, round);
-      toast(after && after.reachedOn && !(before && before.reachedOn) ? 'Goal reached! 🎉' : existing ? 'Updated' : 'Saved');
+      draft = { date: '', value: '', unit };
+      const after = goal && goalStatus(cleanGoal(store.data.weights.goal), list, round);
+      const reachedNow = after && after.reachedOn && after.atGoal && !(before && before.reachedOn);
+      toast(reachedNow ? 'Goal reached! 🎉' : existing ? 'Updated' : 'Saved');
       ctx.refresh();
     },
   }, dateIn, valueIn, h('button', { class: 'btn primary', type: 'submit' }, 'Save'));
@@ -120,12 +134,18 @@ export function render(root, ctx) {
   focusAgain(root);
 }
 
-// After the goal sheet closes the screen is redrawn; give focus back to the button that opened it.
+// After the goal sheet closes the screen is redrawn; give focus back to the button that opened
+// it, or to the goal's button when that one is gone (a goal set, or removed).
 function focusAgain(root) {
-  const key = refocus;
-  refocus = null;
-  const el = key && root.querySelector(`[data-key="${key}"]`);
-  if (el) el.focus({ preventScroll: true });
+  const keys = refocus;
+  refocus = [];
+  for (const key of keys) {
+    const el = root.querySelector(`[data-key="${key}"]`);
+    if (el) {
+      el.focus({ preventScroll: true });
+      return;
+    }
+  }
 }
 
 // ---------- goal weight ----------
@@ -135,21 +155,21 @@ function focusAgain(root) {
 function goalPart(goal, entries, u, ctx) {
   const { unit, show, round } = u;
   if (!goal) {
-    return h('button', { class: 'goal-add', type: 'button', 'data-key': 'goal-add', onclick: () => goalSheet(ctx, u, entries, null) },
+    return h('button', { class: 'goal-add', type: 'button', 'data-key': 'goal-add', onclick: () => goalSheet(ctx, u, entries, null, 'goal-add') },
       icon('flag', 20), 'Set a goal weight');
   }
   const st = goalStatus(goal, entries, round);
-  const reached = !!(st && st.reachedOn);
+  const reached = !!(st && st.reachedOn && st.atGoal); // got there, and still there
   const card = h('section', { class: 'card goal' + (reached ? ' done' : ''), 'aria-label': 'Goal weight' },
     h('div', { class: 'goal-head' },
       h('span', { class: 'goal-icon' }, icon(reached ? 'check' : 'flag', 20)),
       h('div', { class: 'goal-title' },
         h('span', { class: 'goal-label' }, reached ? 'Goal reached' : 'Goal'),
         h('span', { class: 'goal-num' }, `${show(goal.kg)} ${unit}`,
-          goal.by && !reached && h('span', { class: 'goal-by' }, ` · by ${when(goal.by)}`))),
+          goal.by && !reached && [' ', h('span', { class: 'goal-by' }, `· by ${when(goal.by)}`)])),
       h('button', {
         class: 'icon-btn', type: 'button', 'data-key': 'goal-edit', 'aria-label': 'Edit goal',
-        onclick: () => goalSheet(ctx, u, entries, goal),
+        onclick: () => goalSheet(ctx, u, entries, goal, 'goal-edit'),
       }, icon('pencil', 20))));
   if (!st) {
     card.append(h('p', { class: 'quiet' }, 'Add a weigh-in and your progress toward it shows here.'));
@@ -159,12 +179,12 @@ function goalPart(goal, entries, u, ctx) {
   // Amounts are worked out from the numbers on screen, so "0.3 to go" matches what you see.
   const gap = Math.abs(round(goal.kg) - round(st.latest.kg));
   const gapText = `${gap.toFixed(1)} ${unit}`;
-  const pct = Math.round(st.pct);
+  // Not shown as 100% until it is reached, nor as more than 0% when no closer than at the start.
+  const pct = reached ? 100 : Math.min(99, Math.floor(st.pct + 1e-9)); // 55.99999 is 56
   const behind = st.dir * (round(st.latest.kg) - round(st.start.kg)); // below zero: moved away since the start
   let summary;
   if (reached) {
-    const side = st.dir > 0 ? (round(st.latest.kg) >= round(goal.kg) ? 'above' : 'below') : (round(st.latest.kg) <= round(goal.kg) ? 'below' : 'above');
-    summary = gap === 0 ? 'Right on your goal now.' : `Now ${gapText} ${side} it.`;
+    summary = gap === 0 ? 'Right on your goal now.' : `Now ${gapText} ${round(st.latest.kg) > round(goal.kg) ? 'above' : 'below'} it.`;
   } else if (behind < 0) {
     summary = `${Math.abs(behind).toFixed(1)} ${unit} ${st.dir > 0 ? 'below' : 'above'} where you started · ${gapText} to go`;
   } else {
@@ -176,8 +196,8 @@ function goalPart(goal, entries, u, ctx) {
       class: 'goal-bar', role: 'progressbar', 'aria-label': 'Progress toward your goal',
       'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct), 'aria-valuetext': summary,
     }, h('span', { class: 'goal-fill', style: { width: pct + '%' } })),
-    h('div', { class: 'goal-ends', 'aria-hidden': 'true' },
-      h('span', null, `From ${show(st.start.kg)}`), h('span', null, `${show(goal.kg)} ${unit}`)));
+    h('div', { class: 'goal-ends' },
+      h('span', null, `From ${show(st.start.kg)} ${unit}`), h('span', null, `Goal ${show(goal.kg)} ${unit}`)));
 
   const notes = h('div', { class: 'goal-notes' });
   card.append(notes);
@@ -186,45 +206,55 @@ function goalPart(goal, entries, u, ctx) {
       h('p', { class: 'goal-summary' }, `You got there on ${when(st.reachedOn)}. 🎉`),
       h('p', { class: 'quiet' }, summary));
     card.append(h('div', { class: 'btn-row' },
-      h('button', { class: 'btn small', type: 'button', 'data-key': 'goal-new', onclick: () => goalSheet(ctx, u, entries, null) }, 'Set a new goal')));
+      h('button', { class: 'btn small', type: 'button', 'data-key': 'goal-new', onclick: () => goalSheet(ctx, u, entries, null, 'goal-new') }, 'Set a new goal')));
     return card;
   }
 
   notes.append(h('p', { class: 'goal-summary' }, summary));
-  const p = pace(entries);
-  const rate = kgw => `${kgw > 0 ? '+' : '−'}${Math.abs(u.inUnit(kgw)).toFixed(1)} ${unit} a week`;
+  if (st.reachedOn) notes.append(h('p', { class: 'quiet' }, `You reached it on ${when(st.reachedOn)}.`));
+
+  const t = today();
+  const stale = isStale(st, t);
+  const p = stale ? null : pace(entries);
+  const est = estimate(st, p, t);
+  const rate = kgw => {
+    const v = u.inUnit(Math.abs(kgw));
+    return v < 0.05 ? `less than 0.1 ${unit} a week` : `${kgw > 0 ? '+' : '−'}${v.toFixed(1)} ${unit} a week`;
+  };
   const over = p && (p.days >= 14 ? `the last ${Math.round(p.days / 7)} weeks` : `the last ${p.days} days`);
-  const est = estimate(st, p, today());
-  const paceText = {
+  const paceText = stale ? `No weigh-ins since ${when(st.latest.date)}, so your recent pace isn’t known.` : {
     unknown: 'Weigh in over a week or more to see your pace and when you might get there.',
     steady: `Your weight has held about steady over ${over}.`,
-    away: `Over ${over} it has moved the other way (${p && rate(p.perWeek)}).`,
+    away: `Over ${over} your weight has gone the other way (${p && rate(p.perWeek)}).`,
     far: `At ${p && rate(p.perWeek)} (${over}), it would take more than two years.`,
     date: `At ${p && rate(p.perWeek)} (${over}), you would get there around ${est.date && when(est.date)}.`,
   }[est.kind];
   notes.append(h('p', { class: 'quiet' }, paceText));
 
-  const need = needed(goal, st, today());
+  const need = needed(goal, st, t);
   if (need && need.passed) {
     notes.append(h('p', { class: 'quiet' }, `The date you picked, ${when(goal.by)}, has passed. Edit the goal to choose a new one.`));
+  } else if (need && need.today) {
+    notes.append(h('p', { class: 'quiet' }, `Today is the day you picked: ${gapText} to go.`));
   } else if (need) {
     notes.append(h('p', { class: 'quiet' }, `To get there by ${when(goal.by)}: ${rate(need.perWeek)}.`,
-      onTrack(p, need) ? h('span', { class: 'goal-ok' }, ' You’re on track.') : null));
+      onTrack(est, goal) ? h('span', { class: 'goal-ok' }, ' You’re on track.') : null));
   }
   return card;
 }
 
 // Set a goal, or change or remove the one you have (`existing` null starts a new one). Progress
 // can be measured from your latest weigh-in, your first one, or, when changing a goal, from where
-// it started.
-function goalSheet(ctx, u, entries, existing) {
+// it started. `opener` is the data-key of the button that opened it, to give focus back to.
+function goalSheet(ctx, u, entries, existing, opener) {
   const { unit, show, round } = u;
   const latest = entries[entries.length - 1] || null;
   const first = entries[0] || null;
   const start = existing && startOf(existing, entries);
+  const shown = existing ? u.inUnit(existing.kg).toFixed(1) : '';
   const valueIn = h('input', {
     type: 'number', id: 'goal-value', inputmode: 'decimal', step: '0.1', min: '1', max: '1500', autocomplete: 'off',
-    placeholder: unit, value: existing ? u.inUnit(existing.kg).toFixed(1) : '',
+    placeholder: unit, value: shown,
   });
   const byIn = h('input', { type: 'date', id: 'goal-by', min: addDays(today(), 1), value: existing && existing.by ? existing.by : '' });
   const err = h('p', { class: 'error', role: 'alert', hidden: true });
@@ -233,9 +263,9 @@ function goalSheet(ctx, u, entries, existing) {
   const same = (a, b) => a && b && a.date === b.date && a.kg === b.kg;
   const label = e => `${show(e.kg)} ${unit} on ${when(e.date)}`;
   const choices = [];
-  if (start) choices.push(['keep', `Where it started: ${label(start)}`, { startKg: existing.startKg, startDate: existing.startDate }]);
-  if (latest && !same(latest, start)) choices.push(['latest', `Latest weigh-in: ${label(latest)}`, { startKg: latest.kg, startDate: latest.date }]);
-  if (first && first !== latest && !same(first, start)) choices.push(['first', `First weigh-in: ${label(first)}`, { startKg: first.kg, startDate: first.date }]);
+  if (start) choices.push(['keep', `As before: ${label(start)}`, { startKg: start.kg, startDate: start.date }]);
+  if (latest && !same(latest, start)) choices.push(['latest', `Latest: ${label(latest)}`, { startKg: latest.kg, startDate: latest.date }]);
+  if (first && first !== latest && !same(first, start)) choices.push(['first', `First: ${label(first)}`, { startKg: first.kg, startDate: first.date }]);
   const startIn = choices.length > 1 && h('select', { id: 'goal-start' }, choices.map(([v, text]) => h('option', { value: v }, text)));
   const startPart = startIn ? field('Measure progress from', startIn)
     : h('p', { class: 'hint' }, choices.length ? `Progress is measured from ${label(start || latest)}.` : 'Progress will be measured from your next weigh-in.');
@@ -247,17 +277,31 @@ function goalSheet(ctx, u, entries, existing) {
   };
   function save(e) {
     e.preventDefault();
-    const v = parseFloat(valueIn.value);
+    const typed = valueIn.value.trim();
+    const v = parseFloat(typed);
     if (!(v >= 1 && v <= 1500)) return fail('Enter the weight you are aiming for.', valueIn);
     const by = byIn.value;
-    if (by && by <= today()) return fail('Pick a date after today, or leave it empty.', byIn);
-    const kg = unit === 'kg' ? v : v * KG_PER_LB;
+    if (by && by <= today() && !(existing && by === existing.by)) return fail('Pick a date after today, or leave it empty.', byIn);
+    // Left as it was: keep the exact weight (it is shown rounded, and may have been set in the other unit).
+    const kg = existing && typed === shown ? existing.kg : unit === 'kg' ? v : v * KG_PER_LB;
     const choice = startIn ? choices.find(c => c[0] === startIn.value) : choices[0];
     const base = choice ? choice[2] : { startKg: null, startDate: today() };
-    if (base.startKg > 0 && round(kg) === round(base.startKg)) {
-      return fail(`That is the weight progress is measured from (${show(base.startKg)} ${unit}). Pick a different goal.`, valueIn);
+    const unchanged = existing && kg === existing.kg && choice && choice[0] === 'keep';
+    if (!unchanged && base.startKg > 0) {
+      if (round(kg) === round(base.startKg)) {
+        return fail(`That is the weight progress is measured from (${show(base.startKg)} ${unit}). Pick a different goal.`, valueIn);
+      }
+      if (latest && round(kg) === round(latest.kg)) {
+        return fail(`That is your latest weigh-in (${show(latest.kg)} ${unit}). Pick a different goal.`, valueIn);
+      }
+      // A start on the far side of the goal would make it a goal the other way, and already met.
+      if (latest && Math.sign(round(kg) - round(latest.kg)) !== Math.sign(round(kg) - round(base.startKg))) {
+        return fail(`From ${show(base.startKg)} ${unit} you are already past ${show(kg)} ${unit}. Measure from your latest weigh-in, or pick a different goal.`, startIn || valueIn);
+      }
     }
-    store.data.weights.goal = { kg, by: by || '', ...base };
+    // Only weigh-ins from the day a goal is set can reach it; changing just the date keeps that day.
+    const setOn = unchanged ? existing.setOn : today();
+    store.data.weights.goal = { kg, by: by || '', ...base, setOn };
     store.save('weights');
     s.close();
   }
@@ -265,7 +309,7 @@ function goalSheet(ctx, u, entries, existing) {
   const s = sheet({
     title: existing ? 'Edit goal' : 'Set a goal weight',
     content: [
-      h('form', { class: 'stack', onsubmit: save },
+      h('form', { class: 'stack', novalidate: true, onsubmit: save },
         field(`Goal weight (${unit})`, valueIn, 'Higher or lower than now: both work.'),
         field('Reach it by (optional)', byIn, 'Leave empty for no date.'),
         startPart,
@@ -282,7 +326,7 @@ function goalSheet(ctx, u, entries, existing) {
       h('button', { class: 'btn primary', type: 'button', onclick: save }, 'Save'),
     ],
     onclose: () => {
-      refocus = store.data.weights.goal ? 'goal-edit' : 'goal-add';
+      refocus = [opener, store.data.weights.goal ? 'goal-edit' : 'goal-add'];
       ctx.refresh();
     },
   });

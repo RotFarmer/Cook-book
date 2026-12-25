@@ -1,11 +1,13 @@
 // Goal weight: where you started, where you are now, and how it is going. Plain calculations on
 // weigh-ins sorted by date ({date: 'YYYY-MM-DD', kg}); every weight here is in kilograms.
 //
-// A goal is stored with the weights: {kg, by, startKg, startDate}
+// A goal is stored with the weights: {kg, by, startKg, startDate, setOn}
 //   kg         the weight you are aiming for
 //   by         an optional date to reach it by ('' for none)
 //   startKg    the weight progress is measured from (null until there is a weigh-in)
 //   startDate  the day of that weigh-in, or the day the goal was set if there was none yet
+//   setOn      the day the goal was set; only weigh-ins from then on can reach it ('' in goals
+//              saved before this was kept: weigh-ins from the start then count)
 // A goal can go either way: up (to gain) or down (to lose).
 
 import { addDays, parseYmd } from './util.js';
@@ -15,13 +17,31 @@ export const daysBetween = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / DA
 
 export const PACE_DAYS = 28; // the pace looks at the last four weeks of weigh-ins
 const MIN_SPAN = 7; // and needs them to cover at least a week
+export const STALE_DAYS = 14; // with no weigh-in for longer than this, there is no current pace
 const STEADY = 0.05; // kg a week; slower than this counts as holding steady
 const FAR_DAYS = 730; // estimates further out than two years are not given
 
-/** The weight progress is measured from: the one saved with the goal, else the first weigh-in since it was set. */
+const isYmd = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+
+/** A stored goal made safe to use, or null when there is none (or it is not a usable goal). */
+export function cleanGoal(g) {
+  if (!g || typeof g !== 'object') return null;
+  const kg = Number(g.kg);
+  if (!(kg > 0 && kg < 2000)) return null;
+  const startKg = Number(g.startKg) > 0 ? Number(g.startKg) : null;
+  return {
+    kg, by: isYmd(g.by) ? g.by : '', startKg,
+    startDate: isYmd(g.startDate) ? g.startDate : '', setOn: isYmd(g.setOn) ? g.setOn : '',
+  };
+}
+
+/**
+ * The weight progress is measured from: the one saved with the goal; else the first weigh-in
+ * since the goal was set; else, when there are only earlier ones, the latest of those.
+ */
 export function startOf(goal, entries) {
   if (goal.startKg > 0) return { kg: goal.startKg, date: goal.startDate };
-  const e = entries.find(x => x.date >= goal.startDate);
+  const e = entries.find(x => x.date >= goal.startDate) || entries[entries.length - 1];
   return e ? { kg: e.kg, date: e.date } : null;
 }
 
@@ -33,8 +53,8 @@ export function startOf(goal, entries) {
  *   dir             +1 to gain, -1 to lose, 0 when the goal is the starting weight
  *   pct             0-100, how much of the way from start to goal the latest weigh-in is
  *   left            kg still to go from the latest weigh-in (positive: still to gain)
- *   reachedOn       date of the first weigh-in since the start that got there, or null
- *   atGoal          whether the latest weigh-in is at or past the goal
+ *   reachedOn       date of the first weigh-in since the goal was set that got there, or null
+ *   atGoal          whether the latest weigh-in is at the goal or past it
  */
 export function goalStatus(goal, entries, round) {
   const start = startOf(goal, entries);
@@ -43,14 +63,17 @@ export function goalStatus(goal, entries, round) {
   const target = round(goal.kg);
   const dir = Math.sign(target - round(start.kg));
   const meets = kg => (dir > 0 ? round(kg) >= target : dir < 0 ? round(kg) <= target : round(kg) === target);
-  const hit = dir === 0 ? { date: start.date } : entries.find(e => e.date >= start.date && meets(e.kg));
-  const span = goal.kg - start.kg;
-  const pct = dir === 0 ? 100 : Math.max(0, Math.min(100, ((latest.kg - start.kg) / span) * 100));
+  const from = goal.setOn > start.date ? goal.setOn : start.date;
+  const hit = dir === 0 ? { date: start.date } : entries.find(e => e.date >= from && meets(e.kg));
+  const pct = dir === 0 ? 100 : Math.max(0, Math.min(100, ((latest.kg - start.kg) / (goal.kg - start.kg)) * 100));
   return {
     start, latest: { kg: latest.kg, date: latest.date }, dir, pct,
     left: goal.kg - latest.kg, reachedOn: hit ? hit.date : null, atGoal: meets(latest.kg),
   };
 }
+
+/** Whether the latest weigh-in is too old to say anything about the pace now. */
+export const isStale = (status, today) => daysBetween(status.latest.date, today) > STALE_DAYS;
 
 /**
  * The recent rate of change: a straight line fitted through the last four weeks of weigh-ins.
@@ -96,17 +119,17 @@ export function estimate(status, p, today) {
 }
 
 /**
- * What it takes to reach the goal by its date: {perWeek} (kg a week, signed like `left`), or
- * {passed: true} once the date has gone by. Null without a date, or once the goal is reached.
+ * What it takes to reach the goal by its date: {perWeek} (kg a week, signed like `left`),
+ * {today: true} on the day itself, or {passed: true} once it has gone by. Null without a date,
+ * or while the latest weigh-in is at the goal.
  */
 export function needed(goal, status, today) {
-  if (!goal.by || status.reachedOn) return null;
+  if (!goal.by || status.atGoal) return null;
   const days = daysBetween(today, goal.by);
-  if (days <= 0) return { passed: true };
+  if (days < 0) return { passed: true };
+  if (days === 0) return { today: true };
   return { perWeek: (status.left / days) * 7 };
 }
 
-/** Whether the recent pace is enough to reach the goal by its date. */
-export const onTrack = (p, need) =>
-  !!p && !!need && !need.passed && Math.sign(p.perWeek) === Math.sign(need.perWeek) &&
-  Math.abs(p.perWeek) >= Math.abs(need.perWeek) * 0.95;
+/** On track: at the recent pace the goal would be reached by its date. */
+export const onTrack = (est, goal) => !!goal.by && est.kind === 'date' && est.date <= goal.by;
