@@ -388,6 +388,25 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .hero-num { font-size: 46px; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .hero-unit { margin-left: 6px; font-size: 20px; color: var(--ink-2); }
 .chart { position: relative; touch-action: pan-y; }
+.ch-goal { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; opacity: .75; }
+.ch-goal-label { fill: var(--ink-2); font: 600 11px var(--font-body); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+/* goal weight */
+.goal { gap: 12px; }
+.goal-head { display: flex; align-items: center; gap: 12px; }
+.goal-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--blob); background: var(--yolk-soft); color: var(--ink); }
+.goal.done .goal-icon { background: var(--yolk); color: var(--on-yolk); }
+.goal-title { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.goal-label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.goal-num { font: 500 22px/1.2 var(--font-display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.goal-by { display: inline-block; font: 400 15px var(--font-body); color: var(--ink-2); white-space: nowrap; }
+.goal-bar { height: 10px; border-radius: 999px; background: var(--sunk); overflow: hidden; }
+.goal-fill { display: block; height: 100%; border-radius: inherit; background: var(--leaf); }
+.goal-ends { display: flex; justify-content: space-between; gap: 8px; margin-top: -6px; font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.goal-notes { display: grid; gap: 4px; }
+.goal-summary { font-weight: 500; font-variant-numeric: tabular-nums; }
+.goal-ok { color: var(--leaf); font-weight: 600; }
+.goal-add { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 12px 16px; border: 1.5px dashed var(--line); border-radius: var(--r-l); background: none; color: var(--ink-2); font-weight: 500; cursor: pointer; }
+.goal-add:hover { border-color: var(--ink-3); color: var(--ink); }
 .chart svg { display: block; width: 100%; height: auto; }
 .ch-grid { stroke: var(--line); stroke-width: 1; fill: none; }
 .ch-tick { fill: var(--ink-3); font: 500 11px var(--font-body); font-variant-numeric: tabular-nums; }

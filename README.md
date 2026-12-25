@@ -11,7 +11,8 @@ A small personal app for a raw primal diet. Five sections:
   of what is common on Aajonus Vonderplanitz's raw primal diet plus every recipe ingredient.
   No calories, nutrients or macros.
 - **Habits** – daily habits (sunlight, walking, …) to tick off, each with an emoji of your choice.
-- **Weight** – body weight over time, with a chart.
+- **Weight** – body weight over time, with a chart, and an optional goal weight (to gain or to
+  lose, with or without a date): how far along you are, your recent pace and when you might get there.
 - **Lists** – a to-do list and a to-buy list.
 - **Notes** – free-text notes, shown with Markdown formatting (headings, bold, italics, dividers, lists).
 - **Albania** – pick a month and see the fruits, vegetables, and tubers and roots in season from
@@ -55,6 +56,7 @@ css/styles.css        all styling (light and dark)
 js/app.js             start-up, tabs, settings
 js/store.js           saving and loading
 js/util.js            small shared helpers
+js/goal.js            goal weight calculations (progress, pace, estimates)
 js/views/*.js         one file per section
 js/data/foods.js      the food list for the food log
 js/data/recipes.js    built-in recipes

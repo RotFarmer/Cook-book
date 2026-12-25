@@ -47,6 +47,7 @@ const ICONS = {
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   list: '<path d="M9.5 7h10M9.5 12h10M9.5 17h10"/><path d="M4.2 7l.9.9 1.6-1.8M4.2 12l.9.9 1.6-1.8M4.2 17l.9.9 1.6-1.8"/>',
   leaf: '<path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14z"/><path d="M5 19l8-8"/>',
+  flag: '<path d="M6 20.5V4"/><path d="M6 4.5h11.5l-2.8 4.25 2.8 4.25H6"/>',
   alert: '<path d="M12 4.5 20.5 19h-17z"/><path d="M12 10v4M12 16.6v.1"/>',
   note: '<path d="M7 4h8l4 4v12H7z"/><path d="M15 4v4h4M10 12.5h6M10 16h6"/>',
   pencil: '<path d="M5 19l1-4.2L16.2 4.6l3.2 3.2L9.2 18 5 19z"/><path d="M14 6.8l3.2 3.2"/>',

@@ -19,7 +19,8 @@ const LOG_KEY = /^log-\d{4}-\d{2}$/;
 
 const DEFAULTS = {
   settings: () => ({ unit: 'lb', customFoods: [], palette: 'milk' }),
-  weights: () => ({ entries: [] }), // [{date: 'YYYY-MM-DD', kg: number}]
+  // entries: [{date: 'YYYY-MM-DD', kg: number}]; goal: null or {kg, by, startKg, startDate} (see js/goal.js)
+  weights: () => ({ entries: [], goal: null }),
   // Meal blocks keep their text; the ticks belong to one day and start fresh on the next.
   plan: () => ({ blocks: [], checked: { date: '', ids: [] } }), // blocks: [{id, title, text}]
   habits: () => ({
