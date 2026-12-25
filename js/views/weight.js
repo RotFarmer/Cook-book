@@ -9,7 +9,7 @@ const RANGES = [['1m', '1 month', 31], ['3m', '3 months', 92], ['1y', '1 year', 
 let range = '3m';
 let refocus = []; // data-keys to try for focus once the goal sheet has closed and the screen is redrawn
 // A weigh-in being typed survives the screen being redrawn (closing the goal sheet redraws it).
-let draft = { date: '', value: '', unit: '' };
+let draft = { date: '', value: '', unit: '', day: '' };
 
 const WITH_YEAR = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 // "Mar 1", or "Mar 1, 2027" when it is not this year.
@@ -27,14 +27,21 @@ export function render(root, ctx) {
 
   const unitBtn = u => h('button', {
     class: 'seg' + (unit === u ? ' on' : ''), type: 'button', 'aria-pressed': String(unit === u),
-    onclick: () => { settings.unit = u; store.save('settings'); draft.value = ''; ctx.refresh(); },
+    onclick: () => {
+      if (unit === u) return;
+      settings.unit = u;
+      store.save('settings');
+      ctx.refresh();
+    },
   }, u);
   root.append(h('div', { class: 'view-head' },
     h('h1', null, 'Body weight'),
     h('div', { class: 'segs', role: 'group', 'aria-label': 'Unit' }, unitBtn('lb'), unitBtn('kg'))));
 
   // ---- add / replace an entry ----
-  if (draft.unit !== unit) draft = { date: '', value: '', unit };
+  // A draft is for today, in this unit; a picked day is kept only along with a typed weight.
+  if (draft.unit !== unit || draft.day !== today()) draft = { date: '', value: '', unit, day: today() };
+  if (!draft.value) draft.date = '';
   const dateIn = h('input', {
     type: 'date', id: 'weight-date', 'aria-label': 'Date', value: draft.date && draft.date <= today() ? draft.date : today(), max: today(),
     onchange: e => { draft.date = e.target.value; },
@@ -58,16 +65,21 @@ export function render(root, ctx) {
       const list = store.data.weights.entries;
       const before = goal && goalStatus(goal, entries, round);
       const existing = list.find(x => x.date === d);
+      const wasKg = existing ? existing.kg : null;
       if (existing) existing.kg = kg;
       else list.push({ date: d, kg });
       list.sort((a, b) => a.date.localeCompare(b.date));
-      // A goal set before any weigh-in is measured from the first one that comes.
-      if (goal && !(goal.startKg > 0)) {
-        const first = startOf(goal, list);
-        Object.assign(store.data.weights.goal, { startKg: first.kg, startDate: first.date });
+      if (goal) {
+        if (goal.startKg > 0 && existing && goal.startDate === d && goal.startKg === wasKg) {
+          store.data.weights.goal.startKg = kg; // corrected the weigh-in progress is measured from
+        } else if (!(goal.startKg > 0)) {
+          // A goal set before any weigh-in is measured from the first one that comes.
+          const first = startOf(goal, list);
+          Object.assign(store.data.weights.goal, { startKg: first.kg, startDate: first.date });
+        }
       }
       store.save('weights');
-      draft = { date: '', value: '', unit };
+      draft = { date: '', value: '', unit, day: today() };
       const after = goal && goalStatus(cleanGoal(store.data.weights.goal), list, round);
       const reachedNow = after && after.reachedOn && after.atGoal && !(before && before.reachedOn);
       toast(reachedNow ? 'Goal reached! 🎉' : existing ? 'Updated' : 'Saved');
@@ -128,6 +140,12 @@ export function render(root, ctx) {
           confirmBtn([icon('trash', 18)], 'Delete?', () => {
             const d = store.data.weights;
             d.entries = d.entries.filter(x => x.date !== e.date);
+            const g = cleanGoal(d.goal);
+            if (g && g.startKg > 0 && g.startDate === e.date && g.startKg === e.kg) {
+              // The weigh-in progress was measured from is gone: measure from the next one instead.
+              const next = startOf({ ...g, startKg: null }, d.entries.slice().sort((a, b) => a.date.localeCompare(b.date)));
+              Object.assign(d.goal, next ? { startKg: next.kg, startDate: next.date } : { startKg: null });
+            }
             store.save('weights');
             ctx.refresh();
           }, 'icon-btn danger'))))));
@@ -180,11 +198,13 @@ function goalPart(goal, entries, u, ctx) {
   const gap = Math.abs(round(goal.kg) - round(st.latest.kg));
   const gapText = `${gap.toFixed(1)} ${unit}`;
   // Not shown as 100% until it is reached, nor as more than 0% when no closer than at the start.
-  const pct = reached ? 100 : Math.min(99, Math.floor(st.pct + 1e-9)); // 55.99999 is 56
+  const pct = reached ? 100 : st.dir === 0 ? 0 : Math.min(99, Math.floor(st.pct + 1e-9)); // 55.99999 is 56
   const behind = st.dir * (round(st.latest.kg) - round(st.start.kg)); // below zero: moved away since the start
   let summary;
   if (reached) {
     summary = gap === 0 ? 'Right on your goal now.' : `Now ${gapText} ${round(st.latest.kg) > round(goal.kg) ? 'above' : 'below'} it.`;
+  } else if (st.dir === 0) { // a goal to stay at the weight you started from
+    summary = `Now ${gapText} ${round(st.latest.kg) > round(goal.kg) ? 'above' : 'below'} it.`;
   } else if (behind < 0) {
     summary = `${Math.abs(behind).toFixed(1)} ${unit} ${st.dir > 0 ? 'below' : 'above'} where you started · ${gapText} to go`;
   } else {
@@ -285,8 +305,8 @@ function goalSheet(ctx, u, entries, existing, opener) {
     // Left as it was: keep the exact weight (it is shown rounded, and may have been set in the other unit).
     const kg = existing && typed === shown ? existing.kg : unit === 'kg' ? v : v * KG_PER_LB;
     const choice = startIn ? choices.find(c => c[0] === startIn.value) : choices[0];
-    const base = choice ? choice[2] : { startKg: null, startDate: today() };
-    const unchanged = existing && kg === existing.kg && choice && choice[0] === 'keep';
+    const unchanged = existing && kg === existing.kg && (!choice || choice[0] === 'keep');
+    const base = choice ? choice[2] : { startKg: null, startDate: (unchanged && existing.startDate) || today() };
     if (!unchanged && base.startKg > 0) {
       if (round(kg) === round(base.startKg)) {
         return fail(`That is the weight progress is measured from (${show(base.startKg)} ${unit}). Pick a different goal.`, valueIn);

@@ -28,11 +28,9 @@ export function cleanGoal(g) {
   if (!g || typeof g !== 'object') return null;
   const kg = Number(g.kg);
   if (!(kg > 0 && kg < 2000)) return null;
-  const startKg = Number(g.startKg) > 0 ? Number(g.startKg) : null;
-  return {
-    kg, by: isYmd(g.by) ? g.by : '', startKg,
-    startDate: isYmd(g.startDate) ? g.startDate : '', setOn: isYmd(g.setOn) ? g.setOn : '',
-  };
+  const startDate = isYmd(g.startDate) ? g.startDate : '';
+  const startKg = startDate && Number(g.startKg) > 0 ? Number(g.startKg) : null; // a start weight needs its day
+  return { kg, by: isYmd(g.by) ? g.by : '', startKg, startDate, setOn: isYmd(g.setOn) ? g.setOn : '' };
 }
 
 /**
@@ -53,7 +51,9 @@ export function startOf(goal, entries) {
  *   dir             +1 to gain, -1 to lose, 0 when the goal is the starting weight
  *   pct             0-100, how much of the way from start to goal the latest weigh-in is
  *   left            kg still to go from the latest weigh-in (positive: still to gain)
- *   reachedOn       date of the first weigh-in since the goal was set that got there, or null
+ *   reachedOn       date of the first weigh-in since the goal was set that got there; else, when
+ *                   the latest weigh-in is there (one entered later, for an earlier day), its date;
+ *                   else null
  *   atGoal          whether the latest weigh-in is at the goal or past it
  */
 export function goalStatus(goal, entries, round) {
@@ -68,7 +68,7 @@ export function goalStatus(goal, entries, round) {
   const pct = dir === 0 ? 100 : Math.max(0, Math.min(100, ((latest.kg - start.kg) / (goal.kg - start.kg)) * 100));
   return {
     start, latest: { kg: latest.kg, date: latest.date }, dir, pct,
-    left: goal.kg - latest.kg, reachedOn: hit ? hit.date : null, atGoal: meets(latest.kg),
+    left: goal.kg - latest.kg, reachedOn: hit ? hit.date : meets(latest.kg) ? latest.date : null, atGoal: meets(latest.kg),
   };
 }
 
@@ -119,7 +119,8 @@ export function estimate(status, p, today) {
 }
 
 /**
- * What it takes to reach the goal by its date: {perWeek} (kg a week, signed like `left`),
+ * What it takes to reach the goal by its date: {perWeek} (kg a week from the latest weigh-in,
+ * signed like `left`, so it compares with the pace and estimate),
  * {today: true} on the day itself, or {passed: true} once it has gone by. Null without a date,
  * or while the latest weigh-in is at the goal.
  */
@@ -128,7 +129,7 @@ export function needed(goal, status, today) {
   const days = daysBetween(today, goal.by);
   if (days < 0) return { passed: true };
   if (days === 0) return { today: true };
-  return { perWeek: (status.left / days) * 7 };
+  return { perWeek: (status.left / Math.max(1, daysBetween(status.latest.date, goal.by))) * 7 };
 }
 
 /** On track: at the recent pace the goal would be reached by its date. */
